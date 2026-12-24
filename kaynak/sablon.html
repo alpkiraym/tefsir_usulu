@@ -373,8 +373,11 @@ function qTanim(d) {
   const kisalt = x => plain(maskTerm(x.x, x.t));
   return {key: 'd:' + d.id, u: d.u, s: d.s, soru: `<small>Hangisi bu kavramın tanımıdır?</small><em>${fmt(d.t)}</em>`, dogru: kisalt(d), sec: shuffle([kisalt(d), ...dis.map(kisalt)]), aciklama: `<b>${fmt(d.t)}:</b> ${fmt(d.x)}`};
 }
+// Aynı kişi iki yazılışla geçebilir (Süyûtî / es-Süyûtî, İbn Ebî Hâtim / Abdurrahman b. Ebî Hâtim); ikisi aynı soruda şık olmaz
+const adlar = s => norm(plain(s)).split(' ').filter(w => w.length > 3);
+const ayniAd = (a, b) => { if (norm(a) === norm(b)) return true; const x = adlar(a), y = adlar(b), [k, u] = x.length <= y.length ? [x, y] : [y, x]; return k.length > 0 && k.every(w => u.includes(w)); };
 function qEser(r) {
-  const cands = nearFirst(ESER.filter(x => norm(x.m) !== norm(r.m)), r.u);
+  const cands = nearFirst(ESER.filter(x => !ayniAd(x.m, r.m)), r.u);
   const dis = pickDistinct(cands, 3, x => norm(x.m), [r]);
   return {key: 'e:' + r.id, u: r.u, s: r.s, soru: `<em>${fmt(r.e)}</em> kimin eseridir?`, dogru: r.m, sec: shuffle([r.m, ...dis.map(x => x.m)]), aciklama: `<b>${fmt(r.e)}</b> → ${fmt(r.m)}${r.not ? ` (ö. ${fmt(r.not)})` : ''}`};
 }
@@ -617,8 +620,8 @@ function quizEnd() {
 /* ---------- eşleştirme ---------- */
 let M = null;
 function match() {
-  const list = [], mu = new Set();
-  for (const r of shuffle(ESER_Q)) { const k = norm(r.m); if (!mu.has(k)) { mu.add(k); list.push(r); } if (list.length === 5) break; }
+  const list = [];
+  for (const r of shuffle(ESER_Q)) { if (!list.some(x => ayniAd(x.m, r.m))) list.push(r); if (list.length === 5) break; }
   M = {list, left: shuffle(list), right: shuffle(list), sel: null, done: new Set(), hata: 0, t0: Date.now()};
   renderM();
 }
@@ -658,6 +661,10 @@ function unitSelect(cur, fn) {
   return `<select class="select" onchange="${fn}(+this.value)"><option value="-1">Bütün üniteler</option>${UNITELER.map((u, i) => `<option value="${i}" ${cur === i ? 'selected' : ''}>${i + 1}. ${esc(u.t)}</option>`).join('')}</select>`;
 }
 function renderF() {
+  if (!F.list.length) {   // kavramı olmayan ünite seçildi
+    $('#app').innerHTML = `<div class="rowctl">${unitSelect(F.u, 'flash')}</div><div class="card result" style="margin-top:16px"><p class="lead">Bu ünitede kavram kartı yok. Yukarıdan başka bir ünite ya da “Bütün üniteler”i seçebilirsin.</p><div class="actions" style="justify-content:center"><button class="btn" onclick="flash(-1)">Bütün üniteler</button></div></div>`;
+    return;
+  }
   const d = F.list[F.i], kutu = boxes[d.id] || 0;
   $('#app').innerHTML = `
   <div class="rowctl">${unitSelect(F.u, 'flash')}</div>

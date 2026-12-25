@@ -263,6 +263,28 @@ details.ht li:before{content:"✓";position:absolute;left:2px;top:7px;color:var(
   .toc button{flex:none}
 }
 </style>
+<!-- ===== TEMA · Giray Akademi (araclar/tema_uygula.py yazar, elle düzeltilmez) ===== -->
+<style>
+@media (prefers-color-scheme:dark){
+header.top{background:rgba(15,28,23,0.92)}.brand .pmark{border:1px solid #5f5335}.tag{color:#ead5a9}.opt{background:#1b2e26}.btn{color:#10211a}.tile{background:#1b2e26}.face.back{background:#24382f}.search{background:#1b2e26}.select{background:#1b2e26}.study-cta{color:#10211a}.unit.done .st{color:#10211a}.tipbox b.lb{color:#ead5a9}.ar{color:#c5b6dd}.ayet{color:#c5b6dd}mark{background:#39321d}.exq .qq .no{color:#ead5a9}.box.bn b.lb{color:#ead5a9}.box.bo{background:#1b2e26}.box.bs{background:#24382f}.box.bs b.lb{color:#bbc7d8}.box.bs .sa b{color:#bbc7d8}.arb{background:#1b2e26}.tw{background:#1b2e26}.tbl thead th{color:#10211a}.tbl tbody th{background:#24382f}.tbl tbody tr:nth-child(even) td{background:#1b2e26}.stp li:before{color:#10211a}details.ht{border:1px solid #3a5a47}details.ht .hti{color:#10211a}details.ht li{border-top:1px dashed #3a5a47}.htl{border:1px solid #3a5a47;background:#1b2e26}.lg-o{background:#1b2e26}.lg-s{background:#24382f}html .rep{color:#efe9da}html .rep:hover,html .rep:focus{border-color:#5f5335}html .rep.on{color:#e8b5ab}html .bld-lbtn.has{color:#e8b5ab!important}html .bld-box{background:#1b2e26;color:#efe9da;border:1px solid #5f5335}html .bld-box h3{color:#afe4d1}html .bld-loc{color:#efe9da}html .bld-q{background:#24382f}html .bld-box textarea{border:1px solid #5f5335;background:#24382f;color:#efe9da}html .bld-btns button,html .bld-btns a{border:1px solid #5f5335;background:#24382f;color:#efe9da}html .bld-btns .pri{border-color:#64b498}html .bld-hint{color:#efe9da}html .bld-msg{color:#b2e1d0}html .bld-list li{border:1px solid #5f5335}html .bld-list li small{color:#efe9da}html .bld-list li button{color:#efe9da}
+}
+/* Ortak renkler. Değişken adları derslere göre farklıdır; olmayanlar etkisizdir. */
+:root{--muted:#5d645c;--altin-yazi:#7a5c1e;--f:#1f5a45;--h:#7a4a1f;--t:#2f5f8a;--a:#7b2f3f;--kahraman:#1f5a45;--dugme:#1f5a45;--dugme-yazi:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--paper:#0f1c17;--card:#182a22;--ink:#efe9da;--muted:#a9b6ac;--line:#2b4338;--green:#8fcfb2;--green-2:#6fb797;--green-soft:#1f3d32;--gold:#d8b45a;--gold-soft:#372f1a;--red:#ee9a86;--red-soft:#42241d;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+--altin-yazi:#e6c878;--f:#8fcfb2;--h:#e2ab74;--t:#8fb8e0;--a:#eb9ea6;--kahraman:#1d3a2f;--dugme:#e0b95a;--dugme-yazi:#1b1605;color-scheme:dark}
+html .csep{color:#7d9789}
+.btn:not(.sec):not(.red):not(.ghost):not(.soft),.study-cta{background:var(--dugme);color:var(--dugme-yazi)}
+.btn:not(.sec):not(.red):not(.ghost):not(.soft):hover,.study-cta:hover{background:#ebcb7c}
+.study-cta h3,.study-cta p{color:inherit}.study-cta .ico{background:rgba(0,0,0,.12)}
+.ga .mark{background:var(--kahraman)}
+.tbl thead th,.tbl thead th b{background:var(--kahraman);color:#fbf6e8}
+mark{background:#6b5620;color:#fff}
+.row b,.explain b{color:var(--green)}
+}
+
+</style>
+<!-- ===== /TEMA ===== -->
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -308,7 +330,7 @@ let stats = store.get('stats', {});   // anahtar -> {ok, bad}
 let boxes = store.get('boxes', {});   // tanım id -> kutu 1..5
 let oral  = store.get('oral', {});    // bölüm anahtarı -> 1/0
 let uStat = store.get('units', {});   // ünite -> en iyi mini test (0-5)
-function record(key, ok) { const s = stats[key] || {ok: 0, bad: 0}; ok ? s.ok++ : s.bad++; stats[key] = s; store.set('stats', stats); ozet(true); }
+function record(key, ok) { const s = stats[key] || {ok: 0, bad: 0}; ok ? s.ok++ : s.bad++; stats[key] = s; store.set('stats', stats); if (typeof gaYanlis === 'function') gaYanlis(key, ok, () => tekrarSoru(key)); ozet(true); }
 /* ---------- Giray Akademi özeti (alt çubuk · Karnem) ---------- */
 const YAD = {home: 'Ana sayfa', study: 'Üniteler', quiz: 'Test', match: 'Eşleştirme', flash: 'Kavram kartları', oralView: 'Konu tekrarı', review: 'Hızlı tekrar', exam: 'Geçmiş sınav soruları', browse: 'Sözlük', progress: 'İlerlemem'};
 function yer() {
@@ -843,6 +865,15 @@ function doGlobalSearch() {
 }
 function hit(u, s) { $('#sov').classList.remove('open'); pendingFocus = {id: `ls-${u}-${s}`}; if (history.state && history.state.search) { try { history.replaceState({view: curView, arg: curArg, d: (history.state.d || 0)}, ''); } catch (e) {} } go('unitView', u); }
 function focusHit(f) { jump(f.id); }
+
+/* ---------- Giray Akademi · Tekrar (alt çubuk) ---------- */
+function tekrarSoru(key) {
+  const h = HAVUZ.find(x => x.key === key); if (!h) return null;
+  const q = h.make();
+  return {s: q.soru, o: q.sec.map(x => fmt(x)), d: q.sec.indexOf(q.dogru), x: q.aciklama, y: (q.u + 1) + '. ünite', u: '/tefsir_usulu/#unitView-' + q.u};
+}
+window.gaKaydet = record;
+if (typeof gaTekrarKur === 'function') gaTekrarKur(Object.keys(stats).filter(k => stats[k].bad > 0 && stats[k].bad >= stats[k].ok), tekrarSoru, 'tu_');
 
 /* ---------- başlat ---------- */
 const ilkHash = (location.hash || '').slice(1);

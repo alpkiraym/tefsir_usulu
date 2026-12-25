@@ -1,12 +1,18 @@
 <!-- ===== ALT ÇUBUK · Giray Akademi ortak parçası (bütün programlarda aynen) =====
+  Düğmeler: Ana sayfa · Tekrar · Meal · Devam et · Karnem (25 Aralık 2026: Dersler yerine Tekrar).
   Kullanım: </body>'den önce, imza şeridinden (.sig) sonra ve programın kendi <script>'inden ÖNCE yapıştırılır.
   Önceden tek ayar:  <script>window.GA_APP = 'mecelle';</script>   (ana sayfada 'ana', Meal'de 'meal')
   Program ilerleme değiştikçe:  gaOzet({bitti:0..1, etiket:'40/99 kâide', d:doğru, y:yanlış, kart:bilinen, yer:{ad:'Kâideler', url:'/mecelle/#kaideler'}, aktif:true})
+  Tekrar için ders:  gaYanlis(soruNo, doğruMu, soruyuVerenİşlev) · açılışta gaTekrarKur(eskiYanlışNoları, soruyuVerenİşlev(no), 'ön ek_') · window.gaKaydet(soruNo, doğruMu)
   Test çözülürken:  gaAltGizle(true) · bitince gaAltGizle(false)
   Ders listesi ana sayfa deposundaki araclar/dersler.json'dan okunur (yeni ders hazır olunca yalnızca oraya bir satır eklenir).
   Okunamazsa (internetsiz) en son okunan liste, o da yoksa aşağıdaki GA_PROGS yedeği kullanılır.
 -->
 <style>
+/* renkler: gündüz / gece (telefon gece modundaysa kendiliğinden) */
+:root{--g-bg:#f7f3ea;--g-card:#fffdf8;--g-ink:#1f2a24;--g-mut:#5d645c;--g-line:#e3dccb;--g-pri:#1f5a45;--g-pri2:#2f7a5f;--g-soft:#e4efe8;--g-gold:#9a7428;--g-gsoft:#f4ead3;--g-gline:#e6d6ae;--g-gink:#6b4f17;--g-red:#a8432f;--g-rsoft:#f6e1db;--g-hero:#1f5a45;--g-btn:#1f5a45;--g-btni:#fff;--g-ar:#5b3f86}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-bg:#0f1c17;--g-card:#182a22;--g-ink:#efe9da;--g-mut:#a9b6ac;--g-line:#2b4338;--g-pri:#8fcfb2;--g-pri2:#6fb797;--g-soft:#1f3d32;--g-gold:#d8b45a;--g-gsoft:#372f1a;--g-gline:#5a4a22;--g-gink:#e6c878;--g-red:#ee9a86;--g-rsoft:#42241d;--g-hero:#1d3a2f;--g-btn:#e0b95a;--g-btni:#1b1605;--g-ar:#d9c4f2}}
+:root[data-theme="dark"]{--g-bg:#0f1c17;--g-card:#182a22;--g-ink:#efe9da;--g-mut:#a9b6ac;--g-line:#2b4338;--g-pri:#8fcfb2;--g-pri2:#6fb797;--g-soft:#1f3d32;--g-gold:#d8b45a;--g-gsoft:#372f1a;--g-gline:#5a4a22;--g-gink:#e6c878;--g-red:#ee9a86;--g-rsoft:#42241d;--g-hero:#1d3a2f;--g-btn:#e0b95a;--g-btni:#1b1605;--g-ar:#d9c4f2}
 .gab,.gab-sheet,.gab-dim{display:none}
 @media screen{ /* her ekranda: telefon, tablet ve masaüstü (24 Kasım, kullanıcı isteği); imza satırı çubuğun içinde */
   .sig{display:none!important}
@@ -15,72 +21,98 @@
   .gab-off body{padding-bottom:40px!important}
   .sticky-go{bottom:calc(var(--gab-h,84px) + 10px)!important} /* programların alta yapışan düğmeleri çubuğun üstünde kalsın */
   .gab-off .sticky-go{bottom:40px!important}
-  .gab{display:block;position:fixed;left:0;right:0;bottom:0;z-index:58;background:#fffdf8;border-top:1px solid #e3dccb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+  .gab{display:block;position:fixed;left:0;right:0;bottom:0;z-index:58;background:var(--g-card);border-top:1px solid var(--g-line);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
   .gab-off .gab{display:none}
   .gab-row{display:flex;justify-content:space-around;align-items:stretch;padding:5px 4px 0;max-width:520px;margin:0 auto}
-  .gab-b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;margin:0 2px;padding:5px 2px 4px;border-radius:12px;color:#6b7068;font:500 11.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  .gab-b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;margin:0 2px;padding:5px 2px 4px;border-radius:12px;color:var(--g-mut);font:500 11.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
   .gab-b svg{width:23px;height:23px}
-  .gab-b.on{color:#1f5a45;background:#e4efe8}
-  .gab-ic{position:relative;display:block;line-height:0}
-  .gab-yk{position:absolute;top:-5px;left:50%;margin-left:6px;font:700 8.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em;color:#6b4f17;background:#f1dfa8;border:1px solid #fffdf8;border-radius:999px;padding:2px 4px;white-space:nowrap}
+  .gab-b.on{color:var(--g-pri);background:var(--g-soft)}
   .gab-b:active{transform:scale(.96)}
-  .gab-sig{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 10px 5px;font-size:.68rem;letter-spacing:.02em;color:#6b7068}
-  .gab-sig b{color:#1f5a45;font-weight:600}
+  .gab-sig{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 10px 5px;font-size:.68rem;letter-spacing:.02em;color:var(--g-mut)}
+  .gab-sig b{color:var(--g-pri);font-weight:600}
   .gab-sig i{font-style:normal;opacity:.5}
   .gab-dim{position:fixed;inset:0;z-index:56;background:rgba(20,28,22,.38)}
   .gab-dim.open{display:block}
   html.gab-lock,html.gab-lock body{overflow:hidden!important}
   .gab-dim{touch-action:none}
-  .gab-sheet{overscroll-behavior:contain;position:fixed;left:0;right:0;bottom:0;z-index:57;max-height:78vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7f3ea;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(40,30,10,.18);padding:8px 14px calc(var(--gab-h,84px) + 12px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2a24;font-size:15px;line-height:1.45}
+  .gab-sheet{overscroll-behavior:contain;position:fixed;left:0;right:0;bottom:0;z-index:57;max-height:78vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--g-bg);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(40,30,10,.18);padding:8px 14px calc(var(--gab-h,84px) + 12px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--g-ink);font-size:15px;line-height:1.45}
   .gab-sheet{max-width:640px;margin:0 auto}
   .gab-sheet.open{display:block;animation:gabUp .2s ease-out}
   .gab-sheet.full{max-height:calc(100% - 44px - env(safe-area-inset-top))}
   .gab-sheet.gab-anim{transition:transform .2s ease-out,max-height .2s ease-out}
   @keyframes gabUp{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 }
-.gab-grab{position:relative;width:38px;height:5px;border-radius:3px;background:#d9cfb9;margin:2px auto 8px;cursor:grab}
+.gab-grab{position:relative;width:38px;height:5px;border-radius:3px;background:var(--g-line);margin:2px auto 8px;cursor:grab}
 .gab-grab::before{content:'';position:absolute;left:-90px;right:-90px;top:-14px;bottom:-12px}
 .gab-grab,.gab-hd{touch-action:none}
 .gab-hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
-.gab-hd b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.25rem;color:#1f5a45;font-weight:700}
-.gab-x{width:34px;height:34px;border-radius:50%;border:1px solid #e3dccb;background:#fffdf8;color:#6b7068;font-size:20px;line-height:1;cursor:pointer}
-.gab-li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fffdf8;border:1px solid #e3dccb;border-radius:12px;padding:10px 12px;margin:0 0 8px;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
-.gab-li.cur{border-color:#2f7a5f;box-shadow:inset 0 0 0 1px #2f7a5f}
-.gab-pm{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;background:#1f5a45;color:#d9b45a}
+.gab-hd b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.25rem;color:var(--g-pri);font-weight:700}
+.gab-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--g-line);background:var(--g-card);color:var(--g-mut);font-size:20px;line-height:1;cursor:pointer}
+.gab-li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--g-card);border:1px solid var(--g-line);border-radius:12px;padding:10px 12px;margin:0 0 8px;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.gab-li.cur{border-color:var(--g-pri2);box-shadow:inset 0 0 0 1px var(--g-pri2)}
+.gab-pm{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;background:var(--g-hero);color:#e6c069}
 .gab-pm svg{width:19px;height:19px}
 .gab-tx{flex:1 1 auto;min-width:0}
 .gab-tx b{display:block;font-weight:600;font-size:.98rem}
-.gab-tx small{display:block;color:#6b7068;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gab-tag{flex:none;font-size:.72rem;font-weight:600;color:#1f5a45;background:#e4efe8;border-radius:999px;padding:2px 9px}
+.gab-tx small{display:block;color:var(--g-mut);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gab-tag{flex:none;font-size:.72rem;font-weight:600;color:var(--g-pri);background:var(--g-soft);border-radius:999px;padding:2px 9px}
 .gab-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
-.gab-st div{background:#fffdf8;border:1px solid #e3dccb;border-radius:12px;padding:9px 6px;text-align:center}
-.gab-st b{display:block;font-size:1.3rem;color:#1f5a45;font-weight:700;line-height:1.1}
-.gab-st span{font-size:.76rem;color:#6b7068}
-.gab-streak{display:flex;gap:8px;align-items:center;background:#f4ead3;border:1px solid #e6d6ae;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.86rem;color:#6b4f17}
-.gab-k{background:#fffdf8;border:1px solid #e3dccb;border-radius:12px;overflow:hidden;margin:0 0 10px}
-.gab-kr{display:grid;grid-template-columns:1fr 58px 62px;gap:6px;align-items:center;padding:9px 12px;border-top:1px solid #f0eadb;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gab-st div{background:var(--g-card);border:1px solid var(--g-line);border-radius:12px;padding:9px 6px;text-align:center}
+.gab-st b{display:block;font-size:1.3rem;color:var(--g-pri);font-weight:700;line-height:1.1}
+.gab-st span{font-size:.76rem;color:var(--g-mut)}
+.gab-streak{display:flex;gap:8px;align-items:center;background:var(--g-gsoft);border:1px solid var(--g-gline);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.86rem;color:var(--g-gink)}
+.gab-k{background:var(--g-card);border:1px solid var(--g-line);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.gab-kr{display:grid;grid-template-columns:1fr 58px 62px;gap:6px;align-items:center;padding:9px 12px;border-top:1px solid var(--g-line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .gab-kr:first-child{border-top:0}
-.gab-kh{background:#e4efe8;color:#1f5a45;font-weight:600;font-size:.78rem;cursor:default}
+.gab-kh{background:var(--g-soft);color:var(--g-pri);font-weight:600;font-size:.78rem;cursor:default}
 .gab-kr .n{text-align:right;font-variant-numeric:tabular-nums}
 .gab-kr .nm b{display:block;font-weight:600;font-size:.92rem}
-.gab-kr .nm small{display:block;color:#6b7068;font-size:.76rem}
-.gab-bar{grid-column:1/-1;height:5px;border-radius:3px;background:#e4efe8;margin-top:-2px}
-.gab-bar i{display:block;height:5px;border-radius:3px;background:#2f7a5f}
-.gab-g{font-weight:700;color:#1f5a45}.gab-g.o{color:#9a7428}.gab-g.z{color:#a8432f}.gab-g.e{color:#b9b3a6;font-weight:400}
-.gab-kr.bos .nm b{color:#8b8f86}
-.gab-kr.gab-alt{padding-left:28px;border-top:1px dashed #f0eadb}
+.gab-kr .nm small{display:block;color:var(--g-mut);font-size:.76rem}
+.gab-bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--g-soft);margin-top:-2px}
+.gab-bar i{display:block;height:5px;border-radius:3px;background:var(--g-pri2)}
+.gab-g{font-weight:700;color:var(--g-pri)}.gab-g.o{color:var(--g-gold)}.gab-g.z{color:var(--g-red)}.gab-g.e{color:var(--g-mut);font-weight:400}
+.gab-kr.bos .nm b{color:var(--g-mut)}
+.gab-kr.gab-alt{padding-left:28px;border-top:1px dashed var(--g-line)}
 .gab-kr.gab-alt .nm b{font-size:.84rem;font-weight:500}
-.gab-note{font-size:.78rem;color:#6b7068;margin:4px 2px 12px}
-.gab-mail{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1px solid #e3dccb;border-radius:12px;background:#fffdf8;color:#1f5a45;font-weight:600;font-size:.9rem;text-decoration:none}
-.gab-toast{position:fixed;left:50%;bottom:calc(var(--gab-h,84px) + 14px);transform:translateX(-50%);z-index:59;background:#1f2a24;color:#fff;font:500 .85rem/1.35 system-ui,-apple-system,sans-serif;padding:8px 14px;border-radius:999px;max-width:88vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.gab-note{font-size:.78rem;color:var(--g-mut);margin:4px 2px 12px}
+.gab-mail{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1px solid var(--g-line);border-radius:12px;background:var(--g-card);color:var(--g-pri);font-weight:600;font-size:.9rem;text-decoration:none}
+.gab-toast{position:fixed;left:50%;bottom:calc(var(--gab-h,84px) + 14px);transform:translateX(-50%);z-index:59;background:#26332c;color:#fff;font:500 .85rem/1.35 system-ui,-apple-system,sans-serif;padding:8px 14px;border-radius:999px;max-width:88vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+/* Tekrar */
+.gab-hero{background:var(--g-hero);color:#fbf6e8;border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.gab-hero small{display:block;opacity:.86;font-size:.86rem}
+.gab-hero b{display:block;font:700 1.35rem/1.25 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:3px 0 4px;color:#fff}
+.gab-hero button{margin-top:12px;border:0;border-radius:10px;padding:10px 20px;background:#e6c069;color:#1b1605;font:600 .95rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}
+.gab-h2{font:700 1.08rem "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:16px 2px 8px;color:var(--g-ink)}
+.gab-tr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--g-line);padding:10px 14px;color:inherit;font:inherit;cursor:pointer}
+.gab-tr:first-child{border-top:0}
+.gab-tr>svg{width:22px;height:22px;flex:none;color:var(--g-pri)}
+.gab-tr .n{font:700 1.15rem "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--g-pri)}
+.gab-q{font:600 1.16rem/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:6px 0 16px;color:var(--g-ink)}
+.gab-q.uz{font:400 1.02rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--g-card);border:1px solid var(--g-line);border-radius:12px;padding:12px 14px}
+.gab-q small{display:block;font:400 .86rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--g-mut);margin-bottom:6px}
+.gab-q em{font-style:normal;color:var(--g-pri)}
+.gab-sheet .ar{font-family:"AmiriGA",Amiri,"Traditional Arabic","Scheherazade New","Noto Naskh Arabic",serif;font-size:1.22em;line-height:1.8;direction:rtl;unicode-bidi:isolate;color:var(--g-ar);position:static;opacity:1}
+.gab-o{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--g-card);border:1.5px solid var(--g-line);border-radius:12px;padding:12px 14px;margin:0 0 9px;color:var(--g-ink);font:400 1rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}
+.gab-o i{flex:none;width:24px;height:24px;border-radius:6px;background:var(--g-bg);color:var(--g-mut);display:grid;place-items:center;font:700 .8rem system-ui,sans-serif}
+.gab-o.ok{border-color:var(--g-pri2);background:var(--g-soft);font-weight:600}
+.gab-o.bad{border-color:var(--g-red);background:var(--g-rsoft)}
+.gab-ex{background:var(--g-card);border:1px solid var(--g-line);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:.94rem}
+.gab-ex b{color:var(--g-pri)}
+.gab-ex a{display:inline-block;margin-top:6px;color:var(--g-pri);font-weight:600;font-size:.86rem}
+.gab-ac{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.gab-ac button{border:1px solid var(--g-line);border-radius:10px;padding:11px 18px;background:var(--g-card);color:var(--g-ink);font:600 .95rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}
+.gab-ac .p{background:var(--g-btn);color:var(--g-btni);border-color:var(--g-btn)}
+.gab-son{text-align:center;padding:22px 6px 6px}
+.gab-son b{display:block;font:700 2.7rem/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--g-pri)}
+@media screen{.gab-tt .gab{display:none}.gab-tt .gab-sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
 </style>
 <div class="gab-dim" id="gabDim"></div>
 <div class="gab-sheet" id="gabSheet" role="dialog" aria-modal="true" aria-labelledby="gabT"><div class="gab-grab"></div><div class="gab-hd"><b id="gabT"></b><button class="gab-x" type="button" id="gabX" aria-label="Kapat">×</button></div><div id="gabB"></div></div>
 <nav class="gab" id="gab" aria-label="Giray Akademi gezinme">
   <div class="gab-row">
     <a class="gab-b" data-k="ana" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>Ana sayfa</a>
-    <button class="gab-b" type="button" data-k="dersler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="9.5" y="4" width="4.5" height="16" rx="1"/><path d="M16 5.2l3.6-.9 3 15.3-3.6.9z"/></svg>Dersler</button>
-    <a class="gab-b" data-k="meal" href="/meal/"><span class="gab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg><span class="gab-yk" id="gabYeni" hidden>YENİ</span></span>Meal</a>
+    <button class="gab-b" type="button" data-k="tekrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>Tekrar</button>
+    <a class="gab-b" data-k="meal" href="/meal/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg>Meal</a>
     <button class="gab-b" type="button" data-k="devam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.3l5.8 3.7-5.8 3.7z"/></svg>Devam et</button>
     <button class="gab-b" type="button" data-k="karne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Karnem</button>
   </div>
@@ -131,43 +163,49 @@
 
   /* ---- programların kullandığı işlevler ---- */
   window.gaOzet = function(o){
-    if(!o||APP==='ana')return;
+    if(!o||APP==='ana'||window.top!==window)return;   // görünmeyen çerçevede (Tekrar hazırlığı) kayıt tutulmaz
     var all = rd('ga_ozet',{}), cur = all[APP]||{};
+    if(o.aktif && cur.d!==undefined && o.d!==undefined){ var fark=(o.d+(o.y||0))-((cur.d||0)+(cur.y||0)); if(fark>0) gunSay(Math.min(fark,10)); }
+    else if(o.aktif && (o.d||o.y)) gunSay(1);
     ['bitti','etiket','d','y','kart','alt'].forEach(function(f){ if(o[f]!==undefined) cur[f]=o[f]; });
     if(o.yer){ cur.yer = o.yer; cur.t = Date.now(); }
     all[APP] = cur; wr('ga_ozet', all);
-    if(o.aktif){ var g = rd('ga_gunler',[]), b = gun(Date.now()); if(g[g.length-1]!==b){ g.push(b); wr('ga_gunler', g.slice(-120)); } }
+    if(o.aktif) calisti();
   };
+  function calisti(){ var g = rd('ga_gunler',[]), b = gun(Date.now()); if(g[g.length-1]!==b){ g.push(b); wr('ga_gunler', g.slice(-120)); } }
+  function gunSay(n){ var b=gun(Date.now()), r=rd('ga_say',null); if(!r||r.g!==b) r={g:b,n:0}; r.n+=n; wr('ga_say',r); }   // bugün çözülen soru (ana sayfadaki günlük hedef)
   window.gaAltGizle = function(b){ try{ document.documentElement.classList.toggle('gab-off', !!b); }catch(e){} if(b) close(); };
+
+  // Ana sayfadaki "Kaldığınız yer", halkalar ve günlük hedef için
+  window.gaVeri = function(){ var g=rd('ga_gunler',[]), r=rd('ga_say',null), b=gun(Date.now()), yedi=[]; for(var i=6;i>=0;i--){ var x=new Date(); x.setDate(x.getDate()-i); yedi.push(g.indexOf(gun(x))>-1); }
+    var s=sonYer(); return {ozet:rd('ga_ozet',{}), son:s&&{ad:s.p.ad,yer:s.o.yer,bitti:s.o.bitti||0}, bugun:r&&r.g===b?r.n:0, seri:seri(), yedi:yedi}; };
 
   /* ---- çubuk ---- */
   var bar=document.getElementById('gab'), sh=document.getElementById('gabSheet'), dim=document.getElementById('gabDim'),
       T=document.getElementById('gabT'), B=document.getElementById('gabB');
   function setH(){ try{ document.documentElement.style.setProperty('--gab-h', (bar.offsetHeight||84)+'px'); }catch(e){} }
   setH(); addEventListener('resize', setH);
-  // Meal düğmesindeki "YENİ" etiketi 4 Aralık 2026'ya (10 gün) kadar görünür, sonra kendiliğinden kalkar.
-  try{ if(Date.now() < Date.parse('2026-12-04T00:00:00+03:00')) document.getElementById('gabYeni').hidden=false; }catch(e){}
-  var base = APP==='ana' ? 'ana' : (APP==='meal' ? 'meal' : 'dersler'), openK = null;
+  var base = APP==='ana' ? 'ana' : (APP==='meal' ? 'meal' : ''), openK = null;
   function mark(){ [].forEach.call(bar.querySelectorAll('.gab-b'), function(b){ b.classList.toggle('on', b.dataset.k === (openK||base)); }); }
   mark();
 
   var pushed=false, closing=false;
   function open(k){
     openK = k; mark();
-    if(k==='dersler'){ T.textContent='Dersler'; B.innerHTML=dersler(); }
+    if(k==='tekrar'){ T.textContent='Tekrar'; tekrarAc(); }
     else { T.textContent='Karnem'; B.innerHTML=karne(); }
     sh.scrollTop=0; sh.classList.add('open'); dim.classList.add('open'); setH(); kilit(true);
     if(!pushed){ try{ history.pushState(Object.assign({}, history.state, {gab:1}), ''); pushed=true; }catch(e){ pushed=false; } }
   }
   function close(){
     if(!sh.classList.contains('open')) return;
-    sh.classList.remove('open','full','gab-anim'); sh.style.transform=''; dim.classList.remove('open'); openK=null; mark(); kilit(false);
+    testKapat(); sh.classList.remove('open','full','gab-anim'); sh.style.transform=''; dim.classList.remove('open'); openK=null; mark(); kilit(false);
     if(pushed){ pushed=false; closing=true; try{ history.back(); }catch(e){ closing=false; } }
   }
   // Geri hareketi önce pencereyi kapatsın; programın kendi gezinmesine geçmesin
   addEventListener('popstate', function(e){
     if(closing){ closing=false; e.stopImmediatePropagation(); return; }
-    if(sh.classList.contains('open')||pushed){ sh.classList.remove('open','full','gab-anim'); sh.style.transform=''; dim.classList.remove('open'); openK=null; mark(); kilit(false); pushed=false; e.stopImmediatePropagation(); }
+    if(sh.classList.contains('open')||pushed){ testKapat(); sh.classList.remove('open','full','gab-anim'); sh.style.transform=''; dim.classList.remove('open'); openK=null; mark(); kilit(false); pushed=false; e.stopImmediatePropagation(); }
   }, true);
   // Pencere açıkken arkadaki sayfa kaymasın (iPhone kaydırmayı arkaya geçiriyordu)
   var kY=0;
@@ -216,7 +254,7 @@
     if(openK===k) close(); else open(k);
   });
   B.addEventListener('click', function(e){
-    if(e.target.closest('[data-cur]')){ e.preventDefault(); close(); return; }
+    var t=e.target.closest('[data-t]'); if(t){ e.preventDefault(); tekrarTik(t); return; }
     var a=e.target.closest('[data-u]'); if(a){ e.preventDefault(); gitUrl(a.dataset.u); }
   });
 
@@ -229,19 +267,118 @@
   function devam(){
     var s=sonYer();
     if(s){ gitUrl(s.o.yer.url); return; }
-    toast(APP==='ana' ? 'Henüz bir programda çalışmadınız. Bir ders seçin.' : 'Başka bir programda kaldığınız yer yok.');
-    open('dersler');
+    if(APP==='ana'){ if(openK) close(); toast('Henüz bir derste çalışmadınız. Listeden bir ders seçin.'); var ap=document.querySelector('.apps'); if(ap) ap.scrollIntoView({behavior:'smooth',block:'center'}); }
+    else { toast('Başka bir derste kaldığınız yer yok.'); setTimeout(function(){ gitUrl('/'); }, 900); }
   }
   var tt;
   function toast(m){ var d=document.createElement('div'); d.className='gab-toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(function(){ d.remove(); }, 2600); }
 
-  function dersler(){
-    var all=rd('ga_ozet',{});
-    return GA_PROGS.map(function(p){
-      var o=all[p.k], cur=p.k===APP, u=(o&&o.yer&&o.yer.url)||p.url;
-      var alt = cur ? '' : (o&&o.yer ? 'Kaldığınız yer: '+esc(o.yer.ad) : '');
-      return '<a class="gab-li'+(cur?' cur':'')+'" href="'+esc(p.url)+'" '+(cur?'data-cur="1"':'data-u="'+esc(u)+'"')+'><span class="gab-pm">'+svg(p.i)+'</span><span class="gab-tx"><b>'+esc(p.ad)+'</b>'+(alt?'<small>'+alt+'</small>':'')+'</span>'+(cur?'<span class="gab-tag">buradasınız</span>':'')+'</a>';
-    }).join('') + '<p class="gab-note">Diğer dersler hazırlanıyor; hazır oldukça bu listeye eklenecek.</p>';
+  /* ---- Tekrar: bütün derslerde yanlış yapılan sorular ve bekleyen kavram kartları ----
+     Kayıt: ga_tekrar = {ders: {h:1, q:{soruNo:{s:soru, o:[şıklar], d:doğru sırası, x:açıklama, y:yer, u:adres, t:zaman}}}}
+     Yanlış cevaplanan soru eklenir, doğru cevaplanınca çıkar. */
+  var ON={atlas:'ema_',hadis:'hu_',tefsir:'tu_',fikih:'fu_',inanc:'gi_',tahric:'th_',feraiz:'fr_',hay:'hay_',ahval:'ah_',mezhep:'im_',dinler:'dt_',ghadis:'gh_',gtefsir:'gt_',tasavvuf:'ts_',fetva:'fv_'};
+  function onek(k){ return ON[k] || (rd('ga_tekrar',{})[k]||{}).on; }
+  function prog(k){ return GA_PROGS.filter(function(p){ return p.k===k; })[0]; }
+  // Ders, cevap verildikçe çağırır: gaYanlis(soruNo, doğruMu, function(){ return {s,o,d,x,y,u}; })
+  window.gaYanlis = function(key, ok, yap){
+    try{
+      var T_=rd('ga_tekrar',{}), D=T_[APP]||(T_[APP]={}); D.q=D.q||{};
+      if(ok){ if(!D.q[key]) return; delete D.q[key]; }
+      else { var q=yap(); if(!q||!q.o||q.o.length<2||!(q.d>=0)) return; q.t=Date.now(); D.q[key]=q;
+        var L=Object.keys(D.q); if(L.length>80){ L.sort(function(a,b){ return D.q[a].t-D.q[b].t; }); L.slice(0,L.length-80).forEach(function(x){ delete D.q[x]; }); } }
+      wr('ga_tekrar',T_);
+    }catch(e){}
+  };
+  // Ders açılırken bir kez: daha önce yanlış yapılmış soruları listeye alır (anahtarlar, soru üretici, kayıt ön eki)
+  window.gaTekrarKur = function(keys, yap, on){
+    try{
+      var T_=rd('ga_tekrar',{}), D=T_[APP]||(T_[APP]={}); if(D.h) return;
+      D.h=1; if(on) D.on=on; D.q=D.q||{};
+      keys.slice(-80).forEach(function(k){ if(D.q[k]) return; var q=null; try{ q=yap(k); }catch(e){} if(q&&q.o&&q.o.length>1&&q.d>=0){ q.t=Date.now()-864e5*30; D.q[k]=q; } });
+      wr('ga_tekrar',T_);
+    }catch(e){}
+  };
+  function eskiYanlis(k){ // güncellemeden önceki yanlışlar: ders henüz açılmadığı için listeye alınmamış
+    var D=rd('ga_tekrar',{})[k]; if(D&&D.h) return false;
+    if(k==='mecelle'){ var m=(rd('mecelle_kaideler_v1',{})||{}).test||{}; return Object.keys(m).some(function(n){ return m[n]&&m[n].son===0; }); }
+    if(!ON[k]) return false; var st=rd(ON[k]+'stats',{}); return Object.keys(st).some(function(x){ return st[x].bad>0&&st[x].bad>=st[x].ok; });
+  }
+  function kartSay(k){
+    if(k==='mecelle'){ var m=(rd('mecelle_kaideler_v1',{})||{}).kart||{}; return Object.keys(m).filter(function(n){ return m[n]&&m[n]!=='bil'; }).length; }
+    var o=onek(k); if(!o) return 0; var b=rd(o+'boxes',{}); return Object.keys(b).filter(function(x){ return b[x]<4; }).length;
+  }
+  function neZaman(t){ var n=Math.round((Date.parse(gun(Date.now()))-Date.parse(gun(t)))/864e5); return n<=0?'en son bugün':(n===1?'en son dün':(n>=30?'önceki çalışmalarınızdan':n+' gün önce')); }
+  function yanlislar(k){ var T_=rd('ga_tekrar',{}), L=[]; GA_PROGS.forEach(function(p){ if(k&&p.k!==k) return; var q=(T_[p.k]||{}).q||{}; Object.keys(q).forEach(function(x){ L.push({k:p.k,no:x,q:q[x]}); }); }); return L; }
+  function kar(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  var TS=null, topluyor=false;
+  function tekrarAc(){
+    if(TS&&TS.cev) TS.i++;   // yarıda kapatılan testte cevaplanmış soru yeniden sorulmaz
+    if(TS&&TS.i<TS.L.length){ testSoru(); return; }
+    TS=null; tekrarCiz(); topla();
+  }
+  function tekrarCiz(){
+    if(openK!=='tekrar'||TS) return;
+    var L=yanlislar(), n=Math.min(10,L.length), say={}, son={}, h='';
+    L.forEach(function(x){ say[x.k]=(say[x.k]||0)+1; son[x.k]=Math.max(son[x.k]||0,x.q.t||0); });
+    var ds=Object.keys(say).length;
+    var K=GA_PROGS.map(function(p){ return {p:p,n:kartSay(p.k)}; }).filter(function(x){ return x.n; });
+    if(L.length) h+='<div class="gab-hero"><small>Bugünün tekrarı</small><b>'+n+' soru'+(ds>1?', '+ds+' dersten karışık':'')+'</b><small>Yanlış yaptığınız sorulardan. Doğru cevapladığınız soru listeden çıkar.</small><button type="button" data-t="basla">Başla</button></div>';
+    else if(!topluyor) h+='<div class="gab-hero"><small>Tekrar</small><b>Bekleyen yanlışınız yok</b><small>Testlerde yanlış yaptığınız sorular burada toplanır. Doğru cevaplayınca listeden çıkar.</small></div>';
+    if(topluyor) h+='<p class="gab-note">Önceki yanlışlarınız toplanıyor…</p>';
+    if(L.length) h+='<div class="gab-h2">Yanlışlarım</div><div class="gab-k">'+GA_PROGS.filter(function(p){ return say[p.k]; }).sort(function(a,b){ return (gun(son[b.k])>gun(son[a.k]))-(gun(son[b.k])<gun(son[a.k]))||say[b.k]-say[a.k]; }).map(function(p){
+      return '<button class="gab-tr" type="button" data-t="ders" data-d="'+esc(p.k)+'">'+svg(p.i)+'<span class="gab-tx"><b>'+esc(p.ad)+'</b><small>'+neZaman(son[p.k])+'</small></span><span class="n">'+say[p.k]+'</span></button>'; }).join('')+'</div>';
+    if(K.length) h+='<div class="gab-h2">Bekleyen kavram kartları</div><div class="gab-k">'+K.map(function(x){
+      return '<button class="gab-tr" type="button" data-u="'+esc(x.p.url+(x.p.k==='mecelle'?'#kartlar':'#flash'))+'">'+svg(x.p.i)+'<span class="gab-tx"><b>'+esc(x.p.ad)+'</b><small>henüz tam bilmedikleriniz</small></span><span class="n">'+x.n+'</span></button>'; }).join('')+'</div>';
+    B.innerHTML=h+'<p class="gab-note">Kayıtlar yalnızca bu cihazda, bu tarayıcıda saklanır.</p>';
+  }
+  // Önceki yanlışlar: ilgili ders görünmeyen bir çerçevede bir kez açılır, sorularını listeye kendisi yazar
+  function topla(){
+    if(topluyor||window.top!==window) return;
+    var S=GA_PROGS.filter(function(p){ return p.k!==APP&&eskiYanlis(p.k); }); if(!S.length) return;
+    topluyor=true; tekrarCiz();
+    (function sira(){
+      var p=S.shift(); if(!p){ topluyor=false; tekrarCiz(); return; }
+      var f=document.createElement('iframe'), bitti=false, z;
+      f.style.cssText='position:absolute;width:390px;height:10px;left:-9999px;top:0;border:0;visibility:hidden'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
+      function son_(){ if(bitti) return; bitti=true; clearTimeout(z); setTimeout(function(){ f.remove(); tekrarCiz(); sira(); }, 60); }
+      f.onload=son_; f.onerror=son_; z=setTimeout(son_,15000); f.src=p.url; document.body.appendChild(f);
+    })();
+  }
+  function testKapat(){ document.documentElement.classList.remove('gab-tt'); }
+  function testBasla(L){ TS={L:kar(L).slice(0,10),i:0,d:0}; if(TS.L.length) testSoru(); else { TS=null; tekrarCiz(); } }
+  function testSoru(){
+    var x=TS.L[TS.i], p=prog(x.k)||{ad:''}, sir=TS.sir=kar(x.q.o.map(function(_,i){ return i; }));
+    TS.cev=false; document.documentElement.classList.add('gab-tt'); sh.classList.add('full');
+    B.innerHTML='<div class="gab-bar" style="margin:0 0 6px"><i style="width:'+(100*TS.i/TS.L.length)+'%"></i></div><p class="gab-note" style="margin:0 0 10px;display:flex;justify-content:space-between;gap:10px"><span>'+esc(p.ad)+(x.q.y?' · '+esc(x.q.y):'')+'</span><span style="flex:none">'+(TS.i+1)+' / '+TS.L.length+'</span></p>'
+      +'<div class="gab-q'+(String(x.q.s).replace(/<[^>]+>/g,'').length>150?' uz':'')+'">'+x.q.s+'</div>'+sir.map(function(o,i){ return '<button class="gab-o" type="button" data-t="sik" data-i="'+o+'"><i>'+'ABCDEFGH'[i]+'</i><span>'+x.q.o[o]+'</span></button>'; }).join('')+'<div id="gabEx"></div>';
+    sh.scrollTop=0;
+  }
+  function kaydet(k,no,ok){ // sonucu dersin kendi kaydına da işler
+    if(k===APP&&window.gaKaydet){ window.gaKaydet(no,ok); return; }
+    var T_=rd('ga_tekrar',{}), q=((T_[k]||{}).q||{}); if(q[no]){ if(ok) delete q[no]; else q[no].t=Date.now(); wr('ga_tekrar',T_); }
+    var r;
+    if(k==='medhal'||k==='muhtar'){ var a=k==='medhal'?'medhal2:dy':'muhtar-dy'; r=rd(a,null)||{d:0,y:0}; ok?r.d++:r.y++; wr(a,r); }
+    else if(k==='mecelle'){ var m=rd('mecelle_kaideler_v1',null); if(m){ m.test=m.test||{}; r=m.test[no.slice(2)]||{d:0,y:0}; ok?r.d++:r.y++; r.son=ok?1:0; m.test[no.slice(2)]=r; wr('mecelle_kaideler_v1',m); } }
+    else if(onek(k)){ var st=rd(onek(k)+'stats',{}); r=st[no]||{ok:0,bad:0}; ok?r.ok++:r.bad++; st[no]=r; wr(onek(k)+'stats',st); }
+    var all=rd('ga_ozet',{}), o=all[k]||(all[k]={}); if(ok) o.d=(o.d||0)+1; else o.y=(o.y||0)+1; wr('ga_ozet',all); gunSay(1); calisti();
+  }
+  function tekrarTik(b){
+    var t=b.dataset.t;
+    if(t==='basla') testBasla(yanlislar());
+    else if(t==='ders') testBasla(yanlislar(b.dataset.d));
+    else if(t==='liste'){ TS=null; testKapat(); sh.classList.remove('full'); tekrarCiz(); sh.scrollTop=0; }
+    else if(t==='sik'&&TS&&!TS.cev){
+      TS.cev=true; var x=TS.L[TS.i], ok=+b.dataset.i===x.q.d;
+      [].forEach.call(B.querySelectorAll('.gab-o'),function(e){ e.disabled=true; if(+e.dataset.i===x.q.d) e.classList.add('ok'); });
+      if(ok) TS.d++; else b.classList.add('bad');
+      kaydet(x.k,x.no,ok);
+      var ex=document.getElementById('gabEx');
+      ex.innerHTML='<div class="gab-ex"><b>'+(ok?'Doğru.':'Yanlış.')+'</b> '+(x.q.x||'')+(x.q.u?'<br><a href="'+esc(x.q.u)+'" data-u="'+esc(x.q.u)+'">Dersteki yerini aç →</a>':'')+'</div><div class="gab-ac"><button type="button" data-t="liste">Bitir</button><button type="button" class="p" data-t="ileri">'+(TS.i+1<TS.L.length?'Sonraki →':'Sonucu gör')+'</button></div>';
+      ex.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    else if(t==='ileri'&&TS){ TS.i++; if(TS.i<TS.L.length) testSoru(); else {
+      var n=TS.L.length, d_=TS.d, kal=yanlislar().length; TS=null; testKapat(); sh.scrollTop=0;
+      B.innerHTML='<div class="gab-son"><b>'+d_+'/'+n+'</b><p>'+(d_?d_+' soru listeden çıktı. ':'')+(kal?'Bekleyen '+kal+' yanlışınız var.':'Bekleyen yanlışınız kalmadı.')+'</p></div><div class="gab-ac" style="justify-content:center"><button type="button" data-t="liste">Tekrar ekranı</button>'+(kal?'<button type="button" class="p" data-t="basla">Devam et</button>':'')+'</div>'; } }
   }
   function seri(){
     var g=rd('ga_gunler',[]); if(!g.length) return 0;

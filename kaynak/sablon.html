@@ -291,7 +291,7 @@ mark{background:#6b5620;color:#fff}
   <nav class="crumb" aria-label="Gezinme"><a class="ga" href="https://alpkiraym.github.io/" title="Giray Akademi ana sayfası" aria-label="Giray Akademi ana sayfası"><span class="mark"><svg viewBox="24 22 152 96" width="22" height="14" aria-hidden="true" fill="currentColor"><rect x="45" y="33" width="112" height="12"/><rect x="45" y="33" width="12" height="62"/><rect x="28" y="80" width="29" height="15"/><rect x="145" y="33" width="12" height="62"/><rect x="145" y="80" width="27" height="15"/><rect x="97" y="33" width="13" height="70"/><rect x="77" y="97" width="53" height="15"/></svg></span></a><span class="csep" aria-hidden="true">›</span><button class="brand" onclick="go('home')" title="Tefsir Usulü ana sayfası"><span class="pmark"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19c3-1.2 6.5-1.2 10 0c3.5-1.2 7-1.2 10 0V10c-3-1.2-6.5-1.2-10 0C8.5 8.8 5 8.8 2 10z"/><path d="M12 10v9"/><path d="M12 1.8c1.5 1.5 2 2.7 2 3.6a2 2 0 0 1-4 0c0-.9.5-2.1 2-3.6z"/></svg></span><span class="bt">Tefsir Usulü</span></button></nav>
   <div class="spacer"></div>
   <span id="bldSlot"></span>
-  <button class="ghost iconbtn" title="Ara" aria-label="Ara" onclick="openSearch()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+  <button class="ghost iconbtn" title="Ara" aria-label="Ara" data-gaara><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </div></header>
 
 <main class="wrap" id="app"></main>
@@ -880,14 +880,18 @@ const ilkHash = (location.hash || '').slice(1);
 try { history.replaceState({view: 'home', arg: null, d: 0}, '', location.pathname + location.search); } catch (e) {}
 render('home');
 // Alt çubuktaki "Devam et" / "Dersler" bağlantısıyla gelindiyse kaldığı yere aç (ör. #unitView-7)
-(function () {
-  const h = ilkHash; if (!h) return;
+// Aramadan (#bolum-2-5, #ozet-2-5, #eser-12) ve alt çubuktan sayfanın içindeyken de çağrılır
+window.gaGit = function (h) {
+  if (!h) { go('home'); return; }
+  const z = h.match(/^(bolum|ozet)-(\d+)-(\d+)$/);
+  if (z && UNITELER[+z[2]]) { if (curView === 'home') go('study'); hit(+z[2], +z[3], z[1] === 'ozet' ? 'o' : 'b'); return; }
   const m = h.match(/^(\w+?)(?:-(\d+))?$/); if (!m) return;
   const v = m[1], a = m[2] === undefined ? undefined : +m[2];
   if (!['study', 'unitView', 'match', 'flash', 'oralView', 'review', 'exam', 'browse', 'progress'].includes(v)) return;
   if (v === 'unitView' && !(a >= 0 && a < UNITELER.length)) return;
-  if (v === 'unitView') { go('study'); go('unitView', a); } else go(v);
-})();
+  if (v === 'unitView') { if (curView === 'home') go('study'); go('unitView', a); } else go(v);
+};
+if (ilkHash) gaGit(ilkHash);
 </script>
 </body>
 </html>
